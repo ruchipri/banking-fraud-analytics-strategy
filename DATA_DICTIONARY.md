@@ -62,3 +62,13 @@ This is a proposed logical schema for educational case studies. It is not a repr
 - Missing values are handled explicitly.
 - A daily or monthly trend includes a complete calendar where missing dates should count as zero.
 - Forecast training data excludes future information and uses only information available at forecast time.
+
+## forecast_results
+
+| Column | Suggested type | Description |
+|---|---|---|
+| period_start | DATE | Forecasted month or period start |
+| actual_loss | NUMBER(18,2) | Observed synthetic fraud loss |
+| forecast_loss | NUMBER(18,2) | Forecast value used for evaluation |
+
+The setup script loads six illustrative forecast evaluation rows.
