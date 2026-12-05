@@ -3,10 +3,16 @@
 **Business question:** Are fraud counts and losses increasing, decreasing, or shifting across periods?
 
 ## Methods
+
 - Daily and monthly aggregations.
 - Period-over-period change with LAG.
 - Rolling averages to smooth noisy daily values.
-- Calendar tables to retain dates with zero activity.
-- Segment-level comparisons to distinguish portfolio growth from risk deterioration.
+- Historical-only baselines and Z-scores for anomaly screening.
+- Calendar tables where missing dates should count as zero.
 
-See [monthly loss trend](monthly_loss_trend.sql).
+## Queries
+
+- [Monthly loss trend](monthly_loss_trend.sql)
+- [Daily anomaly detection](daily_anomaly_detection.sql)
+
+Expected monthly loss results and the November anomaly are documented in [synthetic findings](../documentation/SYNTHETIC_FINDINGS.md). An anomaly is an investigation signal, not a fraud label.
