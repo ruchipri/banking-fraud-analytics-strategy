@@ -78,3 +78,12 @@ Expected counts after running `sql/00_setup_synthetic_data.sql`:
 - forecast_results: 6
 
 The November portfolio query should total 12 transactions, $21,350 transaction amount, 2 confirmed fraud transactions, and $5,000 confirmed loss.
+
+## Customer-tenure segmentation (all 36 sample transactions)
+
+| Tenure segment | Transactions | Transaction amount | Confirmed fraud | Fraud loss | Fraud rate |
+|---|---:|---:|---:|---:|---:|
+| New (<6 months) | 12 | $18,960 | 3 | $7,500 | 25.00% |
+| Established (6+ months) | 24 | $42,400 | 3 | $6,500 | 12.50% |
+
+The new-customer segment has twice the observed fraud rate in this small sample and slightly higher total loss despite half the transaction count. This supports further review of onboarding and early-tenure controls, not an automatic policy change.
