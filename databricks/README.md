@@ -19,14 +19,14 @@
 5. Run the case-study queries in this folder and compare with [expected findings](../documentation/SYNTHETIC_FINDINGS.md).
 
 ## Case studies
-- [Daily ACH metrics](01_ACH_Fraud_Analytics/daily_ach_metrics.sql)
-- [ACH loss by tenure](01_ACH_Fraud_Analytics/ach_loss_by_tenure.sql)
-- [Rule performance](02_Fraud_Rule_Performance/rule_kpi_template.sql)
-- [ATO event sequence](03_Fraud_Detection/ato_event_sequence.sql)
-- [Monthly loss trend](04_Fraud_Trend_Analysis/monthly_loss_trend.sql)
-- [Daily anomaly screen](04_Fraud_Trend_Analysis/daily_anomaly_detection.sql)
-- [Monthly linear forecast](05_Fraud_Forecasting/monthly_linear_forecast.sql)
-- [Forecast evaluation](05_Fraud_Forecasting/forecast_evaluation.sql)
+- [Daily ACH metrics](daily_ach_metrics.sql)
+- [ACH loss by tenure](ach_loss_by_tenure.sql)
+- [Rule performance](rule_kpi_template.sql)
+- [ATO event sequence](ato_event_sequence.sql)
+- [Monthly loss trend](monthly_loss_trend.sql)
+- [Daily anomaly screen](daily_anomaly_detection.sql)
+- [Monthly linear forecast](monthly_linear_forecast.sql)
+- [Forecast evaluation](forecast_evaluation.sql)
 
 ## Important
 - The setup uses `CREATE OR REPLACE TABLE` and resets these six sample tables when rerun. Use only a sandbox schema.
