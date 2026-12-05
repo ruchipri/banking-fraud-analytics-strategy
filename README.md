@@ -21,7 +21,7 @@ The setup script is rerunnable and uses CREATE OR REPLACE TABLE; use a sandbox s
 
 | Area | Business question | Main SQL |
 |---|---|---|
-| [01 — ACH Fraud Analytics](01_ACH_Fraud_Analytics/README.md) | Where are ACH volume, fraud, and losses concentrated? | [Daily ACH metrics](01_ACH_Fraud_Analytics/daily_ach_metrics.sql) |
+| [01 — ACH Fraud Analytics](01_ACH_Fraud_Analytics/README.md) | Where are ACH volume, fraud, and losses concentrated? | [Daily ACH metrics](01_ACH_Fraud_Analytics/daily_ach_metrics.sql) · [Tenure segmentation](01_ACH_Fraud_Analytics/ach_loss_by_tenure.sql) |
 | [02 — Fraud Rule Performance](02_Fraud_Rule_Performance/README.md) | Do controls reduce fraud without unnecessary customer friction? | [Rule KPI analysis](02_Fraud_Rule_Performance/rule_kpi_template.sql) |
 | [03 — Fraud Detection](03_Fraud_Detection/README.md) | Which behavior sequences warrant investigation? | [ATO event sequence](03_Fraud_Detection/ato_event_sequence.sql) |
 | [04 — Fraud Trend Analysis](04_Fraud_Trend_Analysis/README.md) | How are fraud losses changing over time? | [Monthly trend](04_Fraud_Trend_Analysis/monthly_loss_trend.sql) · [Daily anomaly screen](04_Fraud_Trend_Analysis/daily_anomaly_detection.sql) |
