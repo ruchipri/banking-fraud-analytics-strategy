@@ -1,6 +1,19 @@
 # 06 — Business Case Studies
 
-This section turns analytical output into a decision. Each case study should contain:
+This section turns analytical output into a decision.
+
+## Findings from the reproducible synthetic dataset
+
+See [Synthetic Dataset — Validated Expected Findings](../documentation/SYNTHETIC_FINDINGS.md) for the complete results and limitations.
+
+Key discussion points:
+- November ACH: 12 transactions, $21,350 volume, 2 confirmed fraud transactions, and $5,000 fraud loss.
+- Rule R303 has lower capture and approval than the other sample rules, and a higher legitimate share among blocked/referred transactions.
+- The ATO event-sequence query identifies TX020 as a candidate for investigation.
+- Monthly confirmed losses rise from $3,700 in October to $5,300 in December.
+- The sample forecast evaluation has a $200 MAE and +$100 mean forecast error.
+
+## Decision framework
 
 1. **Situation:** business context and decision required.
 2. **Evidence:** population, time window, numerator/denominator, and SQL result.
@@ -10,9 +23,4 @@ This section turns analytical output into a decision. Each case study should con
 6. **Measurement plan:** success metrics, guardrails, test period, and rollback criteria.
 7. **Limitations:** data gaps, label maturity, sample size, and confounding factors.
 
-## Illustrative case-study prompts
-- A rule captures more fraud but blocks a high share of legitimate activity. What would you tune first?
-- ACH losses rise sharply in one customer-tenure and amount segment. What additional analysis would establish the driver?
-- A new-device and new-destination pattern appears before a transfer. What step-up or review strategy could reduce risk while protecting established customers?
-
-Do not present hypothetical outcomes as measured results. Add quantified findings only after executing the analysis on synthetic data.
+All results are synthetic and illustrative. They should not be represented as measured outcomes from a real bank.
