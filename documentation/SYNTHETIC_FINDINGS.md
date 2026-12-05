@@ -21,7 +21,7 @@
 | Nov 4 | 3 | $6,250 | 0 | $0 |
 | **Total** | **12** | **$21,350** | **2** | **$5,000** |
 
-November fraud rate = 2 / 12 = **16.67%**. The largest daily loss in this sample is November 3 ($4,200). The claim table contains two rows for TX003, so aggregating claims by transaction before joining is necessary to avoid inflating transaction counts and amounts.
+November fraud rate = 2 / 12 = **16.67%**. The largest daily loss in this sample is November 3 ($4,200). Using only prior observed days, November 3 has a sample Z-score of approximately **6.72** against November 1–2. The claim table contains two rows for TX003, so aggregating claims by transaction before joining is necessary to avoid inflating transaction counts and amounts.
 
 ## Case study 2 — Rule performance
 
@@ -47,7 +47,7 @@ The event sequence query should return **one candidate transfer: TX020**, custom
 | November 2026 | $5,000 |
 | December 2026 | $5,300 |
 
-Loss increased $1,300 (35.14%) from October to November, then $300 (6.00%) from November to December. The sample has only three months and should not be treated as a reliable seasonal trend.
+Loss increased $1,300 (35.14%) from October to November, then $300 (6.00%) from November to December. The sample has only three months and should not be treated as a reliable seasonal trend. The linear regression query should produce an illustrative January 2027 forecast of approximately **$6,266.67** (slope $800 per month; R² approximately 0.885). This is a demonstration of regression syntax, not a dependable business forecast.
 
 ## Case study 5 — Forecast evaluation
 
