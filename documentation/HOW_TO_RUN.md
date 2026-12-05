@@ -1,32 +1,33 @@
 # Run This Portfolio — Hiring Manager Quick Start
 
-## Option A: Run in Snowflake (recommended)
+## Primary option: Databricks Free Edition
 
-1. Create or select a Snowflake database and schema where you are allowed to create tables.
-2. Open a Snowflake SQL Worksheet.
-3. Open [sql/00_setup_synthetic_data.sql](../sql/00_setup_synthetic_data.sql), copy the entire file into the worksheet, and run it. It creates and loads all fictional sample tables.
-4. Confirm the row counts at the bottom of the setup script.
-5. Run the individual case-study SQL files:
-   - [Daily ACH metrics](../01_ACH_Fraud_Analytics/daily_ach_metrics.sql)
-   - [Rule performance](../02_Fraud_Rule_Performance/rule_kpi_template.sql)
-   - [ATO sequence](../03_Fraud_Detection/ato_event_sequence.sql)
-   - [Monthly trends](../04_Fraud_Trend_Analysis/monthly_loss_trend.sql)
-   - [Daily anomaly screen](../04_Fraud_Trend_Analysis/daily_anomaly_detection.sql)
-   - [Linear trend forecast](../05_Fraud_Forecasting/monthly_linear_forecast.sql)
-   - [Forecast evaluation](../05_Fraud_Forecasting/forecast_evaluation.sql)
-6. Compare your results with [expected findings](../documentation/SYNTHETIC_FINDINGS.md).
+1. Sign in to Databricks and open **SQL Editor**.
+2. Select a catalog and sandbox schema where you can create tables.
+3. Open [Databricks setup script](../databricks/00_setup_synthetic_data.sql), paste the script into a SQL query, and run it.
+4. Confirm the validation output contains 36 transactions, 7 fraud claim rows, 12 customers, 36 reviews, 5 customer events, and 6 forecast rows.
+5. Run the eight case-study queries listed in the [Databricks guide](../databricks/README.md).
+6. Compare results with [expected synthetic findings](SYNTHETIC_FINDINGS.md).
 
-The setup script uses `CREATE OR REPLACE TABLE`, so rerunning it resets these sample tables. Run it only in a sandbox schema.
+The setup uses `CREATE OR REPLACE TABLE`, so rerunning it resets the six sample tables. Use a sandbox schema only.
 
-## Option B: Run locally
+## Alternative: Snowflake
 
-A local SQL engine can be used for exploration, but the project queries are written for Snowflake SQL. Snowflake-specific functions such as `IFF`, `DATEADD`, and `REGR_SLOPE` may need adaptation for another engine. To demonstrate the portfolio faithfully, use Snowflake.
+A Snowflake reference version remains available:
+- Setup: [sql/00_setup_synthetic_data.sql](../sql/00_setup_synthetic_data.sql)
+- Queries: the case-study SQL files in the numbered folders at the repository root.
 
 ## What a reviewer needs
 
-- A Snowflake account or access to a Snowflake environment with worksheet permissions.
-- Permission to create tables in a sandbox database/schema.
-- No private banking data, API keys, or employer access is required.
+- For the primary path: a Databricks Free Edition workspace with SQL Editor access and permission to create tables in a sandbox schema.
+- For the alternative path: a Snowflake account or access to a Snowflake environment with worksheet permissions.
+- No access to the author's personal workspace, private banking data, API keys, or employer systems is required.
+
+GitHub hosts the source files; it does not execute SQL. A reviewer runs the scripts in their own workspace.
+
+## Validation status
+
+The Databricks scripts are prepared for the platform, but execution in a live workspace is still pending. Confirm the setup row counts and case-study outputs before claiming successful Databricks execution.
 
 ## Data safety
 
