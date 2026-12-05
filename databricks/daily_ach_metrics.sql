@@ -21,8 +21,8 @@ daily_ach AS (
     LEFT JOIN claims_by_transaction c
         ON t.transaction_id = c.transaction_id
     WHERE UPPER(t.product_type) = 'ACH'
-      AND t.transaction_date >= '2026-11-01'
-      AND t.transaction_date <  '2026-12-01'
+      AND t.transaction_date >= TIMESTAMP '2026-11-01 00:00:00'
+      AND t.transaction_date <  TIMESTAMP '2026-12-01 00:00:00'
     GROUP BY CAST(t.transaction_date AS DATE)
 )
 SELECT
