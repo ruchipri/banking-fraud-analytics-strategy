@@ -10,7 +10,7 @@
 5. Explain both count-based and dollar-based exposure.
 
 ## Example Snowflake SQL
-See [daily ACH portfolio metrics](daily_ach_metrics.sql).
+See [daily ACH portfolio metrics](daily_ach_metrics.sql) and [ACH loss by customer tenure](ach_loss_by_tenure.sql).
 
 ## Expected deliverable
 A daily or monthly portfolio view with clearly defined denominators, segment comparisons, data-quality checks, and a short business interpretation. Populate findings only after running the query against the synthetic dataset.
