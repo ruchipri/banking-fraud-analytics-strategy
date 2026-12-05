@@ -1,0 +1,144 @@
+-- ONE-TIME / RE-RUNNABLE SETUP: all data below is fictional.
+-- Run this entire file in a Snowflake worksheet, then run the case-study queries.
+-- Use a sandbox database/schema. CREATE OR REPLACE resets these sample tables.
+
+CREATE OR REPLACE TABLE transactions (
+ transaction_id VARCHAR, customer_id VARCHAR, amount NUMBER(18,2),
+ product_type VARCHAR, decision VARCHAR, rule_id VARCHAR,
+ transaction_date TIMESTAMP_NTZ, ip_address VARCHAR, destination VARCHAR,
+ destination_account VARCHAR, device_fingerprint VARCHAR
+);
+CREATE OR REPLACE TABLE fraud_claims (
+ transaction_id VARCHAR, confirmed_fraud BOOLEAN, fraud_loss NUMBER(18,2)
+);
+CREATE OR REPLACE TABLE customers (
+ customer_id VARCHAR, tenure_months NUMBER, risk_segment VARCHAR, customer_status VARCHAR
+);
+CREATE OR REPLACE TABLE transaction_reviews (
+ transaction_id VARCHAR, final_outcome VARCHAR
+);
+CREATE OR REPLACE TABLE customer_events (
+ customer_id VARCHAR, event_type VARCHAR, event_timestamp TIMESTAMP_NTZ,
+ ip_address VARCHAR, device_fingerprint VARCHAR
+);
+CREATE OR REPLACE TABLE forecast_results (
+ period_start DATE, actual_loss NUMBER(18,2), forecast_loss NUMBER(18,2)
+);
+
+INSERT INTO transactions VALUES
+('TX001', 'C001', 250, 'ACH', 'APPROVED', 'R202', '2026-10-01 09:00:00', '192.0.2.2', 'DEST02', 'ACCT002', 'DEV002'),
+('TX002', 'C002', 480, 'ACH', 'APPROVED', 'R303', '2026-10-01 11:00:00', '192.0.2.3', 'DEST03', 'ACCT003', 'DEV003'),
+('TX003', 'C003', 1200, 'ACH', 'DECLINED', 'R101', '2026-10-01 14:00:00', '192.0.2.4', 'DEST04', 'ACCT004', 'DEV004'),
+('TX004', 'C004', 2200, 'ACH', 'APPROVED', 'R202', '2026-10-02 09:00:00', '192.0.2.5', 'DEST05', 'ACCT005', 'DEV005'),
+('TX005', 'C005', 650, 'ACH', 'DECLINED', 'R303', '2026-10-02 11:00:00', '192.0.2.6', 'DEST06', 'ACCT006', 'DEV006'),
+('TX006', 'C006', 900, 'ACH', 'APPROVED', 'R101', '2026-10-02 14:00:00', '192.0.2.7', 'DEST07', 'ACCT007', 'DEV007'),
+('TX007', 'C007', 3100, 'ACH', 'APPROVED', 'R202', '2026-10-03 09:00:00', '192.0.2.8', 'DEST01', 'ACCT008', 'DEV008'),
+('TX008', 'C008', 2500, 'ACH', 'REVIEW', 'R303', '2026-10-03 11:00:00', '192.0.2.1', 'DEST02', 'ACCT009', 'DEV009'),
+('TX009', 'C009', 1800, 'ACH', 'REVIEW', 'R101', '2026-10-03 14:00:00', '192.0.2.2', 'DEST03', 'ACCT001', 'DEV010'),
+('TX010', 'C010', 700, 'ACH', 'APPROVED', 'R202', '2026-10-04 09:00:00', '192.0.2.3', 'DEST04', 'ACCT002', 'DEV001'),
+('TX011', 'C011', 5200, 'ACH', 'APPROVED', 'R303', '2026-10-04 11:00:00', '192.0.2.4', 'DEST05', 'ACCT003', 'DEV002'),
+('TX012', 'C012', 350, 'ACH', 'APPROVED', 'R101', '2026-10-04 14:00:00', '192.0.2.5', 'DEST06', 'ACCT004', 'DEV003'),
+('TX013', 'C001', 250, 'ACH', 'APPROVED', 'R202', '2026-11-01 09:00:00', '192.0.2.6', 'DEST07', 'ACCT005', 'DEV004'),
+('TX014', 'C002', 800, 'ACH', 'DECLINED', 'R303', '2026-11-01 11:00:00', '192.0.2.7', 'DEST01', 'ACCT006', 'DEV005'),
+('TX015', 'C003', 1200, 'ACH', 'APPROVED', 'R101', '2026-11-01 14:00:00', '192.0.2.8', 'DEST02', 'ACCT007', 'DEV006'),
+('TX016', 'C004', 2200, 'ACH', 'DECLINED', 'R202', '2026-11-02 09:00:00', '192.0.2.1', 'DEST03', 'ACCT008', 'DEV007'),
+('TX017', 'C005', 650, 'ACH', 'APPROVED', 'R303', '2026-11-02 11:00:00', '192.0.2.2', 'DEST04', 'ACCT009', 'DEV008'),
+('TX018', 'C006', 900, 'ACH', 'APPROVED', 'R101', '2026-11-02 14:00:00', '192.0.2.3', 'DEST05', 'ACCT001', 'DEV009'),
+('TX019', 'C007', 3100, 'ACH', 'APPROVED', 'R202', '2026-11-03 09:00:00', '192.0.2.4', 'DEST06', 'ACCT002', 'DEV010'),
+('TX020', 'C008', 4200, 'ACH', 'APPROVED', 'R303', '2026-11-03 11:00:00', '192.0.2.5', 'DEST07', 'ACCT003', 'DEV001'),
+('TX021', 'C009', 1800, 'ACH', 'APPROVED', 'R101', '2026-11-03 14:00:00', '192.0.2.6', 'DEST01', 'ACCT004', 'DEV002'),
+('TX022', 'C010', 700, 'ACH', 'REVIEW', 'R202', '2026-11-04 09:00:00', '192.0.2.7', 'DEST02', 'ACCT005', 'DEV003'),
+('TX023', 'C011', 5200, 'ACH', 'APPROVED', 'R303', '2026-11-04 11:00:00', '192.0.2.8', 'DEST03', 'ACCT006', 'DEV004'),
+('TX024', 'C012', 350, 'ACH', 'APPROVED', 'R101', '2026-11-04 14:00:00', '192.0.2.1', 'DEST04', 'ACCT007', 'DEV005'),
+('TX025', 'C001', 250, 'ACH', 'APPROVED', 'R202', '2026-12-01 09:00:00', '192.0.2.2', 'DEST05', 'ACCT008', 'DEV006'),
+('TX026', 'C002', 480, 'ACH', 'APPROVED', 'R303', '2026-12-01 11:00:00', '192.0.2.3', 'DEST06', 'ACCT009', 'DEV007'),
+('TX027', 'C003', 1500, 'ACH', 'DECLINED', 'R101', '2026-12-01 14:00:00', '192.0.2.4', 'DEST07', 'ACCT001', 'DEV008'),
+('TX028', 'C004', 2200, 'ACH', 'APPROVED', 'R202', '2026-12-02 09:00:00', '192.0.2.5', 'DEST01', 'ACCT002', 'DEV009'),
+('TX029', 'C005', 650, 'ACH', 'DECLINED', 'R303', '2026-12-02 11:00:00', '192.0.2.6', 'DEST02', 'ACCT003', 'DEV010'),
+('TX030', 'C006', 900, 'ACH', 'APPROVED', 'R101', '2026-12-02 14:00:00', '192.0.2.7', 'DEST03', 'ACCT004', 'DEV001'),
+('TX031', 'C007', 3100, 'ACH', 'APPROVED', 'R202', '2026-12-03 09:00:00', '192.0.2.8', 'DEST04', 'ACCT005', 'DEV002'),
+('TX032', 'C008', 450, 'ACH', 'REVIEW', 'R303', '2026-12-03 11:00:00', '192.0.2.1', 'DEST05', 'ACCT006', 'DEV003'),
+('TX033', 'C009', 1800, 'ACH', 'APPROVED', 'R101', '2026-12-03 14:00:00', '192.0.2.2', 'DEST06', 'ACCT007', 'DEV004'),
+('TX034', 'C010', 3800, 'ACH', 'REVIEW', 'R202', '2026-12-04 09:00:00', '192.0.2.3', 'DEST07', 'ACCT008', 'DEV005'),
+('TX035', 'C011', 5200, 'ACH', 'APPROVED', 'R303', '2026-12-04 11:00:00', '192.0.2.4', 'DEST01', 'ACCT009', 'DEV006'),
+('TX036', 'C012', 350, 'ACH', 'APPROVED', 'R101', '2026-12-04 14:00:00', '192.0.2.5', 'DEST02', 'ACCT001', 'DEV007');
+INSERT INTO fraud_claims VALUES
+('TX003', 'TRUE', 700),
+('TX003', 'TRUE', 500),
+('TX008', 'TRUE', 2500),
+('TX014', 'TRUE', 800),
+('TX020', 'TRUE', 4200),
+('TX027', 'TRUE', 1500),
+('TX034', 'TRUE', 3800);
+INSERT INTO customers VALUES
+('C001', 2, 'ESTABLISHED', 'ACTIVE'),
+('C002', 4, 'STANDARD', 'ACTIVE'),
+('C003', 8, 'NEW', 'ACTIVE'),
+('C004', 12, 'ESTABLISHED', 'ACTIVE'),
+('C005', 18, 'STANDARD', 'ACTIVE'),
+('C006', 24, 'NEW', 'ACTIVE'),
+('C007', 2, 'ESTABLISHED', 'ACTIVE'),
+('C008', 4, 'STANDARD', 'ACTIVE'),
+('C009', 8, 'NEW', 'ACTIVE'),
+('C010', 12, 'ESTABLISHED', 'ACTIVE'),
+('C011', 18, 'STANDARD', 'ACTIVE'),
+('C012', 24, 'NEW', 'ACTIVE');
+INSERT INTO transaction_reviews VALUES
+('TX001', 'LEGITIMATE'),
+('TX002', 'LEGITIMATE'),
+('TX003', 'FRAUD'),
+('TX004', 'LEGITIMATE'),
+('TX005', 'LEGITIMATE'),
+('TX006', 'LEGITIMATE'),
+('TX007', 'LEGITIMATE'),
+('TX008', 'FRAUD'),
+('TX009', 'LEGITIMATE'),
+('TX010', 'LEGITIMATE'),
+('TX011', 'LEGITIMATE'),
+('TX012', 'LEGITIMATE'),
+('TX013', 'LEGITIMATE'),
+('TX014', 'FRAUD'),
+('TX015', 'LEGITIMATE'),
+('TX016', 'LEGITIMATE'),
+('TX017', 'LEGITIMATE'),
+('TX018', 'LEGITIMATE'),
+('TX019', 'LEGITIMATE'),
+('TX020', 'FRAUD'),
+('TX021', 'LEGITIMATE'),
+('TX022', 'LEGITIMATE'),
+('TX023', 'LEGITIMATE'),
+('TX024', 'LEGITIMATE'),
+('TX025', 'LEGITIMATE'),
+('TX026', 'LEGITIMATE'),
+('TX027', 'FRAUD'),
+('TX028', 'LEGITIMATE'),
+('TX029', 'LEGITIMATE'),
+('TX030', 'LEGITIMATE'),
+('TX031', 'LEGITIMATE'),
+('TX032', 'LEGITIMATE'),
+('TX033', 'LEGITIMATE'),
+('TX034', 'FRAUD'),
+('TX035', 'LEGITIMATE'),
+('TX036', 'LEGITIMATE');
+INSERT INTO customer_events VALUES
+('C008', 'LOGIN', '2026-11-03 10:15:00', '198.51.100.88', 'DEV_NEW_008'),
+('C008', 'PASSWORD_RESET', '2026-11-03 10:20:00', '198.51.100.88', 'DEV_NEW_008'),
+('C008', 'ADD_PAYEE', '2026-11-03 10:35:00', '198.51.100.88', 'DEV_NEW_008'),
+('C008', 'LOGIN', '2026-11-01 08:00:00', '192.0.2.8', 'DEV008'),
+('C002', 'LOGIN', '2026-11-01 10:00:00', '192.0.2.2', 'DEV005');
+INSERT INTO forecast_results VALUES
+('2026-01-01', 2800, 3000),
+('2026-02-01', 3200, 3100),
+('2026-03-01', 3500, 3400),
+('2026-04-01', 4100, 3800),
+('2026-05-01', 3900, 4000),
+('2026-06-01', 4700, 4300);
+
+-- Basic validation: expected row counts are 36 transactions, 7 claim rows,
+-- 12 customers, 36 reviews, 5 events, and 6 forecast periods.
+SELECT 'transactions' AS table_name, COUNT(*) AS row_count FROM transactions
+UNION ALL SELECT 'fraud_claims', COUNT(*) FROM fraud_claims
+UNION ALL SELECT 'customers', COUNT(*) FROM customers
+UNION ALL SELECT 'transaction_reviews', COUNT(*) FROM transaction_reviews
+UNION ALL SELECT 'customer_events', COUNT(*) FROM customer_events
+UNION ALL SELECT 'forecast_results', COUNT(*) FROM forecast_results;
