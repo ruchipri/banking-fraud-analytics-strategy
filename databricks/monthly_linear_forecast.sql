@@ -26,7 +26,7 @@ model AS (
         MAX(month_number)+1 AS next_month_number
  FROM indexed
 )
-SELECT ADD_MONTHS((SELECT MAX(month_start, next_month_number-1) FROM indexed)) AS forecast_month,
+SELECT ADD_MONTHS((SELECT CAST(MAX(month_start) AS DATE) FROM indexed), CAST(next_month_number - 1 AS INT)) AS forecast_month,
        slope, intercept, r_squared,
        slope*next_month_number+intercept AS forecast_loss
 FROM model;
