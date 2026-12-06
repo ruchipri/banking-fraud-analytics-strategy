@@ -5,10 +5,13 @@
 ## Evaluation framework
 - Fraud capture rate: detected confirmed fraud / all confirmed fraud.
 - Approval rate: approved / all eligible transactions.
-- False-positive share of blocked: legitimate blocked / all blocked.
+- Legitimate share of blocked/referred: legitimate blocked or referred / all blocked or referred (distinct from conventional FPR: legitimate blocked or referred / all legitimate).
 - Fraud loss: confirmed dollars attributable to the evaluated population.
 
-Always state how a transaction is classified as detected (for example, blocked or referred by the rule) and use a consistent evaluation window.
+Always state how a transaction is classified as detected (for example, `DECLINED` or `REVIEW` by the rule) and use a consistent evaluation window.
 
-## SQL starter
-See [rule KPI template](rule_kpi_template.sql). Replace the illustrative column assumptions with the documented synthetic schema before execution.
+## SQL queries
+- **Primary (Databricks SQL, verified):** [databricks/rule_kpi_template.sql](../databricks/rule_kpi_template.sql)
+- **Reference (Snowflake SQL):** [rule_kpi_template.sql](rule_kpi_template.sql)
+
+Verified outputs across `R101`, `R202`, and `R303` are documented in [SYNTHETIC_FINDINGS.md](../documentation/SYNTHETIC_FINDINGS.md).

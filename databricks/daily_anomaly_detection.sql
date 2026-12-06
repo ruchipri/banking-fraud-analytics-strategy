@@ -39,6 +39,7 @@ SELECT
     prior_stddev,
     (daily_loss - prior_avg) / NULLIF(prior_stddev, 0) AS z_score,
     CASE
+        WHEN prior_stddev IS NULL OR prior_stddev = 0 THEN 'INSUFFICIENT_HISTORY'
         WHEN (daily_loss - prior_avg) / NULLIF(prior_stddev, 0) >= 2
             THEN 'INVESTIGATE_SPIKE'
         ELSE 'NO_SPIKE_FLAG'

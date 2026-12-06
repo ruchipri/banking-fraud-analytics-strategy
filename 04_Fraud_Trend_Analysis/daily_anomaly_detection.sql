@@ -24,6 +24,9 @@ baseline AS (
 )
 SELECT day, daily_loss, prior_avg, prior_stddev,
        (daily_loss-prior_avg)/NULLIF(prior_stddev,0) AS z_score,
-       IFF((daily_loss-prior_avg)/NULLIF(prior_stddev,0) >= 2,
-           'INVESTIGATE_SPIKE','NO_SPIKE_FLAG') AS screening_result
+       CASE
+           WHEN prior_stddev IS NULL OR prior_stddev = 0 THEN 'INSUFFICIENT_HISTORY'
+           WHEN (daily_loss-prior_avg)/NULLIF(prior_stddev,0) >= 2 THEN 'INVESTIGATE_SPIKE'
+           ELSE 'NO_SPIKE_FLAG'
+       END AS screening_result
 FROM baseline ORDER BY day;
