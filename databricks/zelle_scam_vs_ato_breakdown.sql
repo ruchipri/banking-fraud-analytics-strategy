@@ -1,11 +1,7 @@
--- Exercise 8.1: Zelle Claim Typology, Reg E vs. Impersonation Liability & Net Loss (Databricks SQL)
--- Case Study 08: Q4 Zelle Bank-Impersonator Scam Wave
+-- Zelle claim typology, Reg E vs. impersonation liability, and net loss (Databricks SQL)
+-- Case Study 08: Zelle Impersonator Scam & Mule Network Analysis
 --
--- Self-check checkpoints (all 24 Zelle transactions in Q4 2026):
---   - Total Zelle volume: 24 transactions ($17,315); Confirmed fraud: 8 transactions ($10,550 exposure)
---   - Prevented (TXZ014, TXZ016): 2 transactions ($2,950 prevented)
---   - Gross realized: 6 transactions ($7,600 gross, $400 recovered, $7,200 net realized loss)
---   - Bank-borne net realized loss: $6,100 (84.72% of net realized loss)
+-- Aggregates fraud_claims to one row per transaction_id before joining to transactions/zelle_details.
 
 WITH claims_by_transaction AS (
     SELECT
@@ -22,8 +18,7 @@ zelle_claims AS (
     SELECT
         t.transaction_id,
         t.amount,
-        t.decision,
-        z.is_me_to_me_claim,
+        CASE WHEN z.is_me_to_me_claim THEN 1 ELSE 0 END AS is_me_to_me,
         c.claim_type,
         c.liability_party,
         c.prevented_amount,
@@ -39,10 +34,18 @@ zelle_claims AS (
 )
 SELECT
     claim_type,
-    liability_party
-    -- TODO: Add claim_tx_count, prevented_amount, gross_realized_loss,
-    --       recovered_amount, net_realized_loss, avg_tx_amount,
-    --       and share_of_net_loss_pct using SUM(...) OVER ()
+    liability_party,
+    COUNT(*) AS claim_tx_count,
+    SUM(is_me_to_me) AS me_to_me_tx_count,
+    SUM(prevented_amount) AS prevented_amount,
+    SUM(gross_realized_loss) AS gross_realized_loss,
+    SUM(recovered_amount) AS recovered_amount,
+    SUM(net_realized_loss) AS net_realized_loss,
+    ROUND(AVG(amount), 2) AS avg_tx_amount,
+    ROUND(
+        100.0 * SUM(net_realized_loss) / NULLIF(SUM(SUM(net_realized_loss)) OVER (), 0),
+        2
+    ) AS share_of_net_loss_pct
 FROM zelle_claims
 GROUP BY claim_type, liability_party
-ORDER BY claim_type, liability_party; -- Switch to ORDER BY net_realized_loss DESC once added
+ORDER BY net_realized_loss DESC, claim_type;

@@ -1,8 +1,6 @@
 # Synthetic Dataset — Validated Expected Findings
 
-**Status:**
-- **ACH Core Portfolio (`databricks/`):** Executed and verified live against a Databricks SQL Serverless warehouse (`workspace.default`) across all 8 ACH queries. *(The Snowflake reference scripts in `sql/` and root folders have been reviewed for dialect parity, not executed in a live Snowflake account.)*
-- **Wire & Zelle Extension (`databricks/01_setup_wire_zelle_data.sql` + practice cases 07 & 08):** Verified locally via DuckDB DDL/DML execution (including 2x idempotency) and reference queries, with Databricks SQL functions verified on the SQL Serverless warehouse.
+**Status:** All 10 tables (`databricks/00_setup_synthetic_data.sql` and `databricks/01_setup_wire_zelle_data.sql`) and **all 14 Databricks SQL case-study files (19 statements)** across **ACH**, **Wire**, and **Zelle** have been executed and verified live on a Databricks SQL Serverless warehouse (`workspace.default`). *(The Snowflake reference scripts in `sql/` and root folders `01_`–`05_` have been reviewed for dialect parity, not executed in a live Snowflake account.)*
 
 ---
 
@@ -53,7 +51,7 @@ Loss increased $1,300 (+35.14%) Oct→Nov and $300 (+6.00%) Nov→Dec. Linear re
 
 ## Case study 5 — Forecast evaluation
 
-- MAE: **$200.00** | RMSE: **$230.94** | MAPE: **5.25%** | Mean forecast error (actual − forecast): **+$100.00**
+- MAE: **$200.00** | RMSE: **$230.94** | MAPE: **5.2528%** | Mean forecast error (actual − forecast): **+$100.00** (see [forecast_evaluation_results.md](forecast_evaluation_results.md)).
 
 ## Customer-tenure segmentation (all 36 ACH transactions)
 
@@ -64,7 +62,7 @@ Loss increased $1,300 (+35.14%) Oct→Nov and $300 (+6.00%) Nov→Dec. Linear re
 
 ---
 
-## Case study 7 — Wire Fraud Analytics (Verified Checkpoints)
+## Case study 7 — Wire Fraud Analytics (Verified Live on Databricks)
 
 - **Portfolio (`20` wires, `$698,500`):** `6` confirmed fraud wires (`$294,000` gross exposure). `2` prevented (`$91,500`: `TXW007`, `TXW018`); `4` gross realized (`$202,500`), `$37,000` recovered, **`$165,500` net realized loss** (`18.27%` net recovery rate, `4.17` days average reporting lag).
 - **By scope:** Domestic = `13` wires (`$407,500`), `$86,500` net loss (`29.96%` recovery); International = `7` wires (`$291,000`), `$79,000` net loss (`0.00%` recovery).
@@ -79,7 +77,7 @@ Loss increased $1,300 (+35.14%) Oct→Nov and $300 (+6.00%) Nov→Dec. Linear re
 
 ---
 
-## Case study 8 — Zelle Fraud Analytics (Verified Checkpoints)
+## Case study 8 — Zelle Fraud Analytics (Verified Live on Databricks)
 
 - **Portfolio (`24` txs, `$17,315`):** `8` confirmed fraud txs (`$10,550` gross exposure). `2` prevented (`$2,950`: `TXZ014`, `TXZ016`); `6` gross realized (`$7,600`), `$400` recovered, **`$7,200` net realized loss**.
 - **Claim & liability split:** `BANK` bears **`$6,100` (`84.72%`)** of net realized loss (`$4,600` `AUTHORIZED_SCAM_IMPERSONATION` + `$1,500` `UNAUTHORIZED_ATO`); `CUSTOMER` bears `$1,100` (`$650` `FIRST_PARTY_FRIENDLY` `TXZ022` + `$450` `AUTHORIZED_SCAM_IMPERSONATION` `TXZ018`).

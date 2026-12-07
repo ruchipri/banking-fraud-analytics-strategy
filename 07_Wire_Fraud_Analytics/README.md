@@ -1,71 +1,79 @@
-# 07 — Wire Fraud Analytics (Real-Life Practice Case)
+# 07 — Wire Fraud Analytics
 
-**Scenario:** You are a Senior Fraud Strategy Analyst at a regional bank. In Q4 2026, Finance escalated a sharp jump in outbound wire losses across both commercial/SMB accounts and retail wealth/homebuyer customers, while Commercial Relationship Managers are complaining that the bank's `$25,000` flat wire review threshold (`W303`) is delaying legitimate supplier payments.
-
-**Your mandate:** Diagnose where gross vs. net wire losses are occurring after recall recoveries, pinpoint operational callback and ATO gaps, evaluate the three wire rules (`W101`, `W202`, `W303`), and propose a balanced control redesign.
+**Business question:** Where are outbound wire fraud losses concentrated across domestic and international channels, why are callbacks and static thresholds failing, and what targeted controls reduce net loss without delaying legitimate commercial wires?
 
 ---
 
-## Domain Context (Banking Wire Fraud)
+## Situation & Domain Context
 
-- **Irrevocability & Recall Recovery:** Unlike card disputes, settled Fedwire / SWIFT wires are irrevocable. Recovery depends on rapid SWIFT/Fedwire recall requests before funds are layered out — making **Prevented** vs. **Gross Realized** vs. **Net Loss (`gross_realized - recovered`)** critical to track separately.
-- **Liability under UCC Article 4A:** Unauthorized Account Takeover (`UNAUTHORIZED_ATO`) wires typically create **Bank liability**, whereas Authorized Business Email Compromise (`AUTHORIZED_SCAM_BEC`) or Romance/Investment scams (`AUTHORIZED_SCAM_ROMANCE`) often fall on the **Customer** or **Shared** — though reputational, elder-financial-exploitation, and callback-failure pressure still drives losses and escalations.
-- **Data Grain Warning:** Just like `TX003` in ACH, wire `TXW009` has **two rows in `fraud_claims`** (`$50,000` + `$35,000`). Always aggregate `fraud_claims` to one row per `transaction_id` before joining to `transactions` or `wire_details`.
+- **Business problem:** In Q4 2026, outbound wire fraud exposure reached **$294,000** across 6 compromised wires (`$698,500` total wire portfolio volume across 20 transactions), while Commercial Relationship Managers reported excessive delays on legitimate supplier wires flagged by the bank's flat `$25,000` wire threshold (`W303`).
+- **Irrevocability & recall recovery:** Once settled, Fedwire and SWIFT wires are irrevocable. Analytics must separate **prevented exposure** (`liability_party = 'PREVENTED'`), **gross realized loss**, **recall recovery**, and **net realized loss (`gross_realized - recovered`)**.
+- **UCC Article 4A & liability dynamics:** Unauthorized ATO wires (`UNAUTHORIZED_ATO`) create direct **Bank liability**, whereas Business Email Compromise (`AUTHORIZED_SCAM_BEC`) and investment/romance scams (`AUTHORIZED_SCAM_ROMANCE`) typically assign legal liability to the **Customer** or **Shared**, yet still drive operational recall costs, regulatory scrutiny, and relationship attrition.
+- **Data grain protection:** Wire `TXW009` contains two claim rows (`$50,000` + `$35,000`; recoveries `$15,000` + `$10,000`). All SQL queries aggregate `fraud_claims` and `transaction_reviews` to one row per `transaction_id` before joining to `transactions` and `wire_details`.
 
----
+## SQL Queries (Executed & Verified on Databricks SQL Serverless)
 
-## Tables Used
-
-- Core enhanced tables (from [`databricks/00_setup_synthetic_data.sql`](../databricks/00_setup_synthetic_data.sql)): `transactions` (`product_type = 'WIRE'`, `sub_product`, `channel`, `is_first_time_beneficiary`), `customers` (`customer_type`, `age_band`, `avg_monthly_outbound_amount`), `fraud_claims` (`claim_type`, `claim_date`, `recovery_amount`, `liability_party`), `transaction_reviews`, `customer_events`.
-- New tables (from [`databricks/01_setup_wire_zelle_data.sql`](../databricks/01_setup_wire_zelle_data.sql)):
-  - `wire_details` (wire scope, country, purpose, callback verification & outcome, changed-instructions flag, recall outcome)
-  - `payee_registry` (external bank type, prior fraud reports, watchlist status via `transactions.destination_account = payee_registry.recipient_id`)
-  - `rule_metadata` (rule names, actions, and control types for `W101`, `W202`, `W303`)
+- [Wire portfolio exposure & recall recovery](../databricks/wire_portfolio_and_recovery.sql)
+- [BEC redirects, callback gaps & pre-wire ATO detection](../databricks/wire_bec_and_callback_gaps.sql)
+- [Wire rule effectiveness & alert-fatigue audit](../databricks/wire_rule_performance.sql)
 
 ---
 
-## Hands-On SQL Practice Exercises
+## Validated Databricks SQL Results
 
-Open the starter templates in [`databricks/`](../databricks/), write your SQL in Databricks SQL Editor, run them against your sandbox schema, and verify your totals against the self-check checkpoints below.
+### 1. Wire Portfolio Exposure & Recall Recovery by Scope
 
-### Exercise 7.1 — Wire Portfolio Exposure, Gross vs. Net Loss & Recall Recovery
-- **Starter template:** [`databricks/wire_portfolio_and_recovery.sql`](../databricks/wire_portfolio_and_recovery.sql)
-- **Questions to answer:**
-  1. Across the 20 outbound wires (`DOMESTIC` vs. `INTERNATIONAL`), how much exposure was **prevented** (`liability_party = 'PREVENTED'`) vs. **gross realized loss** vs. **recovered** vs. **net realized loss**?
-  2. What is the net recovery rate (`recovered / gross_realized`) and average claim reporting lag (`claim_date - transaction_date`) by `wire_scope`?
-  3. Which customer segments (`customer_type`, `age_band`) carry the largest realized vs. prevented wire exposure?
-- **Self-check checkpoints (Q4 2026, all 20 wires):**
-  - Total wires: **20** (**`$698,500`** total volume); Confirmed fraud wires: **6** (`$294,000` total fraud exposure)
-  - Prevented (`TXW007`, `TXW018`): **2** wires, **`$91,500`** prevented
-  - Gross realized (`TXW004`, `TXW009`, `TXW012`, `TXW015`): **4** wires, **`$202,500`** gross realized (`$37,000` recovered, **`$165,500`** net realized loss, **18.27%** net recovery rate, **4.17 days** avg reporting lag)
-  - By scope: **DOMESTIC** = 13 wires (`$407,500`), `$86,500` net loss (`29.96%` recovery); **INTERNATIONAL** = 7 wires (`$291,000`), `$79,000` net loss (`0.00%` recovery)
+| Wire scope | Wires | Volume | Fraud wires | Prevented | Gross realized | Recovered | Net realized loss | Net recovery rate | Avg reporting lag |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `DOMESTIC` | 13 | $407,500 | 3 | $29,500 | $123,500 | $37,000 | $86,500 | 29.96% | 3.67 days |
+| `INTERNATIONAL` | 7 | $291,000 | 3 | $62,000 | $79,000 | $0 | $79,000 | 0.00% | 4.67 days |
+| **Total** | **20** | **$698,500** | **6** | **$91,500** | **$202,500** | **$37,000** | **$165,500** | **18.27%** | **4.17 days** |
 
-### Exercise 7.2 — BEC Redirects, Callback Verification Gaps & Pre-Wire ATO Signals
-- **Starter template:** [`databricks/wire_bec_and_callback_gaps.sql`](../databricks/wire_bec_and_callback_gaps.sql)
-- **Questions to answer:**
-  1. Compare fraud rate and realized loss across `(beneficiary_instructions_changed_flag, callback_outcome)`. How much loss occurred when callbacks were `NOT_PERFORMED` vs. `CUSTOMER_INSISTED_OVERRIDE` vs. `HELD_CANCELLED`?
-  2. Link `customer_events` (`LOGIN` on `NEW_DEVICE` → high-risk changes such as `PHONE_NUMBER_CHANGED`, `WIRE_LIMIT_INCREASE`, `ADD_WIRE_BENEFICIARY`) to outbound wires within 60 minutes. Which transaction matches a full ATO takeover chain?
-- **Self-check checkpoints:**
-  - Wires with `beneficiary_instructions_changed_flag = TRUE`: **5** wires (`4` confirmed fraud, `$154,500` gross realized / `$117,500` net realized + `$62,000` prevented)
-  - `CUSTOMER_INSISTED_OVERRIDE`: **1** wire (`TXW009`, `$85,000` gross / `$60,000` net)
-  - Pre-wire ATO sequence candidate: **1** wire (`TXW015`, customer `C017`, `$31,000`, `INTL_WIRE` to `MX`, 38 minutes after `NEW_DEVICE` login)
+**Segment concentration & baseline multiples:**
+- `CONSUMER` (`35-54`): 1 realized fraud (`TXW009`, `$60,000` net loss), **16.25×** average transaction-to-monthly-baseline ratio.
+- `SMALL_BUSINESS` (`BUSINESS`): 2 realized frauds (`TXW004`, `TXW015`, `$57,500` net loss), **2.41×** baseline ratio.
+- `CONSUMER` (`65+`): 2 frauds (`TXW018` `$29,500` prevented; `TXW012` `$48,000` net loss), **11.30×** baseline ratio.
+- `COMMERCIAL` (`BUSINESS`): 1 fraud (`TXW007`, `$62,000` prevented by `W101`), **1.03×** baseline ratio.
 
-### Exercise 7.3 — Wire Rule Effectiveness & Alert-Fatigue Audit
-- **Starter template:** [`databricks/wire_rule_performance.sql`](../databricks/wire_rule_performance.sql)
-- **Questions to answer:**
-  1. Calculate count capture rate, dollar capture rate, approval rate, legitimate share of blocked/referred, and conventional false-positive rate (`legit blocked or referred / all legit`) for `W101`, `W202`, and `W303`.
-  2. Why is `W303` failing both Fraud Ops and Commercial Banking?
-- **Self-check checkpoints:**
-  - `W101`: **5** evaluated, **1** confirmed fraud, **100.00%** capture, **60.00%** approval, **50.00%** legit share of blocked/referred (`25.00%` conventional FPR)
-  - `W202`: **7** evaluated, **3** confirmed fraud, **33.33%** count capture (**19.28%** of gross+prevented fraud dollars), **71.43%** approval, **50.00%** legit share of blocked/referred
-  - `W303`: **8** evaluated, **2** confirmed fraud (`TXW012` + `TXW015`), **0.00%** capture, **62.50%** approval, **100.00%** legit share of blocked/referred (**50.00%** conventional FPR — 3 of 6 legit wires blocked/referred!)
+### 2. BEC Redirects, Callback Outcomes & Pre-Wire ATO
+
+| Instructions changed | Callback outcome | Wires | Fraud wires | Fraud rate | Prevented | Gross realized | Recovered | Net realized loss |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `true` | `CUSTOMER_INSISTED_OVERRIDE` | 1 | 1 | 100.00% | $0 | $85,000 | $25,000 | $60,000 |
+| `true` | `NOT_PERFORMED` | 2 | 2 | 100.00% | $0 | $69,500 | $12,000 | $57,500 |
+| `true` | `HELD_CANCELLED` | 1 | 1 | 100.00% | $62,000 | $0 | $0 | $0 |
+| `true` | `CONFIRMED_LEGIT` | 1 | 0 | 0.00% | $0 | $0 | $0 | $0 |
+| `false` | `NOT_PERFORMED` | 6 | 1 | 16.67% | $0 | $48,000 | $0 | $48,000 |
+| `false` | `HELD_CANCELLED` | 1 | 1 | 100.00% | $29,500 | $0 | $0 | $0 |
+| `false` | `CONFIRMED_LEGIT` | 8 | 0 | 0.00% | $0 | $0 | $0 | $0 |
+
+- **Pre-wire ATO event sequence:** Surfaces **`TXW015`** (`C017`, `$31,000` `INTL_WIRE` to `MX`), executed **38 minutes** after a `NEW_DEVICE` login (`13:52:00`) and preceded by three high-risk changes (`PHONE_NUMBER_CHANGED`, `WIRE_LIMIT_INCREASE`, `ADD_WIRE_BENEFICIARY`) to a watchlist beneficiary.
+
+### 3. Wire Rule Effectiveness & Customer Friction
+
+| Rule ID | Rule name | Evaluated | Fraud | Detected | Legit blk/ref | Approved | Capture rate | Dollar capture | Approval rate | Legit share of blk/ref | Conv. FPR | Net loss |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `W101` | `WIRE_INTL_FIRST_TIME_HIGH_AMT` | 5 | 1 | 1 | 1 | 3 | 100.00% | 100.00% | 60.00% | 50.00% | 25.00% | $0 |
+| `W202` | `WIRE_BENEFICIARY_CHANGE_REVIEW` | 7 | 3 | 1 | 1 | 5 | 33.33% | 19.28% | 71.43% | 50.00% | 25.00% | $86,500 |
+| `W303` | `WIRE_FLAT_AMOUNT_THRESHOLD_25K` | 8 | 2 | 0 | 3 | 5 | 0.00% | 0.00% | 62.50% | 100.00% | 50.00% | $79,000 |
 
 ---
 
-## Strategy & Executive Decision Prompt
+## Key Findings
 
-After running your queries, prepare a concise 1-page memo answering:
-1. **Callback Policy Redesign:** Should `CUSTOMER_INSISTED_OVERRIDE` be prohibited when `beneficiary_instructions_changed_flag = TRUE` on real estate closings or transactions > `$25,000`? What dual-control or cooling-off hold do you recommend?
-2. **Replacing `W303`:** How would you replace the blunt `$25,000` threshold (`W303`) using `is_first_time_beneficiary`, `payee_registry` history, `avg_monthly_outbound_amount` ratio, and `wire_scope` (`INTERNATIONAL` vs. `DOMESTIC`) to cut false positives on established recurring suppliers while catching `TXW012` and `TXW015`?
-3. **ATO & Senior-Customer Controls:** What pre-wire velocity block should trigger after `PHONE_NUMBER_CHANGED` + `WIRE_LIMIT_INCREASE` (`TXW015`), and what scam intervention fits `65+` customers sending first-time international or investment wires (`TXW012`, `TXW018`)?
-4. **Measurement & Guardrails:** What primary KPIs, customer-friction guardrails, and rollback thresholds would you monitor during a 30-day pilot?
+1. **Changed beneficiary instructions + failed/overridden callbacks drive 71% of net wire losses:** `4` of `5` wires with changed instructions were fraud (`$117,500` net loss on `TXW004`, `TXW009`, `TXW015` when callbacks were skipped or overridden, versus `$62,000` prevented on `TXW007` when held).
+2. **International recoveries lag domestic recoveries (`0.00%` vs. `29.96%`):** Both international realized frauds (`TXW012`, `TXW015`) had zero recall recovery alongside a 4.67-day average reporting lag.
+3. **Rule `W303` (`$25,000` flat threshold) fails on both precision and recall:** It generated **50.00% conventional FPR** (blocking/referring 3 recurring legitimate supplier wires) while capturing **0.00%** of its 2 fraud cases (`$79,000` net loss).
+
+---
+
+## Executive Recommendations & 30-Day Pilot Guardrails
+
+1. **Prohibit `CUSTOMER_INSISTED_OVERRIDE` on high-risk instruction changes:** Enforce mandatory out-of-band callback verification to a pre-registered number (or a 24-hour cooling-off hold) whenever `beneficiary_instructions_changed_flag = TRUE` on real estate closings or wires `>= $25,000`.
+2. **Retire flat `$25k` rule `W303` in favor of context-aware risk triggers:** Exempt established recurring beneficiaries (`is_first_time_beneficiary = FALSE` and `prior_fraud_reports_count = 0`) while triggering hard holds on:
+   - First-time `INTERNATIONAL` or `INVESTMENT` wires `>= 5×` the customer's monthly outbound baseline (`TXW012` was `11.30×` baseline for a `65+` customer).
+   - Post-profile-change wire velocity (`PHONE_NUMBER_CHANGED` + `WIRE_LIMIT_INCREASE` + `ADD_WIRE_BENEFICIARY` within 60 minutes -> would block `TXW015` pre-settlement).
+3. **Controlled rollout & guardrails:** Shadow-test new triggers for 14 days, then pilot for 30 days tracking net wire loss rate, recall rate (`< 24h` SLA), commercial STP approval rate (`>= 85%` on recurring suppliers), and callback queue SLA (`< 2 hours`), with rollback if legitimate commercial wire hold rate exceeds `5%`.
+
+## Limitations
+- Synthetic 20-wire sample over one quarter (`Q4 2026`); rule thresholds, baseline multiples, and recovery rates require validation against full historical wire volumes and seasonal closing cycles before production deployment.

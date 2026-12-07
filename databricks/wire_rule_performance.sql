@@ -1,12 +1,7 @@
--- Exercise 7.3: Wire Rule Effectiveness, Friction & Alert-Fatigue Audit (Databricks SQL)
--- Case Study 07: Q4 Outbound Wire Loss Surge
+-- Wire rule effectiveness, customer friction, and alert-fatigue audit (Databricks SQL)
+-- Case Study 07: Outbound Wire Fraud Analysis
 --
--- Always aggregate transaction_reviews and fraud_claims to 1 row per transaction_id first.
---
--- Self-check checkpoints:
---   - W101: 5 evaluated, 1 confirmed fraud, 100.00% capture, 60.00% approval, 50.00% legit blocked/referred share (25.00% conv FPR)
---   - W202: 7 evaluated, 3 confirmed fraud, 33.33% count capture, 71.43% approval, 50.00% legit blocked/referred share
---   - W303: 8 evaluated, 2 confirmed fraud,  0.00% count capture, 62.50% approval, 100.00% legit blocked/referred share (50.00% conv FPR)
+-- Aggregates transaction_reviews and fraud_claims to one row per transaction_id before joining.
 
 WITH review_one_row AS (
     SELECT
@@ -45,11 +40,38 @@ population AS (
 )
 SELECT
     rule_id,
-    rule_name
-    -- TODO: Compute evaluated_wires, confirmed_fraud_wires, fraud_detected,
-    --       legitimate_blocked_or_referred, approved_wires,
-    --       fraud_capture_rate_pct, dollar_capture_rate_pct, approval_rate_pct,
-    --       legitimate_share_of_blocked_or_referred_pct, conventional_fpr_pct, net_realized_loss
+    rule_name,
+    COUNT(*) AS evaluated_wires,
+    SUM(is_fraud) AS confirmed_fraud_wires,
+    SUM(CASE WHEN decision IN ('DECLINED', 'REVIEW') THEN is_fraud ELSE 0 END) AS fraud_detected,
+    SUM(CASE WHEN decision IN ('DECLINED', 'REVIEW') THEN is_legitimate ELSE 0 END) AS legitimate_blocked_or_referred,
+    SUM(CASE WHEN decision = 'APPROVED' THEN 1 ELSE 0 END) AS approved_wires,
+    ROUND(
+        100.0 * SUM(CASE WHEN decision IN ('DECLINED', 'REVIEW') THEN is_fraud ELSE 0 END)
+        / NULLIF(SUM(is_fraud), 0),
+        2
+    ) AS fraud_capture_rate_pct,
+    ROUND(
+        100.0 * SUM(CASE WHEN decision IN ('DECLINED', 'REVIEW') AND is_fraud = 1 THEN total_fraud_exposure ELSE 0 END)
+        / NULLIF(SUM(CASE WHEN is_fraud = 1 THEN total_fraud_exposure ELSE 0 END), 0),
+        2
+    ) AS dollar_capture_rate_pct,
+    ROUND(
+        100.0 * SUM(CASE WHEN decision = 'APPROVED' THEN 1 ELSE 0 END)
+        / NULLIF(COUNT(*), 0),
+        2
+    ) AS approval_rate_pct,
+    ROUND(
+        100.0 * SUM(CASE WHEN decision IN ('DECLINED', 'REVIEW') THEN is_legitimate ELSE 0 END)
+        / NULLIF(SUM(CASE WHEN decision IN ('DECLINED', 'REVIEW') THEN 1 ELSE 0 END), 0),
+        2
+    ) AS legitimate_share_of_blocked_or_referred_pct,
+    ROUND(
+        100.0 * SUM(CASE WHEN decision IN ('DECLINED', 'REVIEW') THEN is_legitimate ELSE 0 END)
+        / NULLIF(SUM(is_legitimate), 0),
+        2
+    ) AS conventional_fpr_pct,
+    SUM(net_realized_loss) AS net_realized_loss
 FROM population
 GROUP BY rule_id, rule_name
 ORDER BY rule_id;

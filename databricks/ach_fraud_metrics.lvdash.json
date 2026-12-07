@@ -1,0 +1,747 @@
+{
+  "datasets": [
+    {
+      "name": "64f7b23d",
+      "displayName": "Untitled dataset",
+      "queryLines": [
+        ""
+      ]
+    },
+    {
+      "name": "80ae233b",
+      "displayName": "customer_events",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.default.customer_events"
+      }
+    },
+    {
+      "name": "4a60f557",
+      "displayName": "customers",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.default.customers"
+      }
+    },
+    {
+      "name": "6e6b62a1",
+      "displayName": "forecast_results",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.default.forecast_results"
+      }
+    },
+    {
+      "name": "a36ad8b4",
+      "displayName": "fraud_claims",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.default.fraud_claims",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "claim_count",
+            "expr": "COUNT(*)"
+          },
+          {
+            "name": "confirmed_fraud_count",
+            "expr": "COUNT_IF(source.confirmed_fraud)"
+          },
+          {
+            "name": "total_fraud_loss",
+            "expr": "SUM(source.fraud_loss)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "8457d8ec",
+      "displayName": "transaction_reviews",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.default.transaction_reviews",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "review_count",
+            "expr": "COUNT(*)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "511dcd88",
+      "displayName": "transactions",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.default.transactions",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    }
+  ],
+  "relationshipGraphs": [
+    {
+      "sources": [
+        {
+          "name": "Untitled_dataset",
+          "datasetName": "64f7b23d"
+        },
+        {
+          "name": "customer_events",
+          "datasetName": "80ae233b"
+        },
+        {
+          "name": "customers",
+          "datasetName": "4a60f557"
+        },
+        {
+          "name": "forecast_results",
+          "datasetName": "6e6b62a1"
+        },
+        {
+          "name": "fraud_claims",
+          "datasetName": "a36ad8b4"
+        },
+        {
+          "name": "transaction_reviews",
+          "datasetName": "8457d8ec"
+        },
+        {
+          "name": "transactions",
+          "datasetName": "511dcd88"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "relationship_0",
+          "from": "fraud_claims",
+          "to": "transactions",
+          "on": "`fraud_claims`.`transaction_id` = `transactions`.`transaction_id`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        },
+        {
+          "name": "relationship_1",
+          "from": "transaction_reviews",
+          "to": "transactions",
+          "on": "`transaction_reviews`.`transaction_id` = `transactions`.`transaction_id`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        }
+      ],
+      "measureExpressions": [
+        {
+          "name": "ach_fraud_rate_pct",
+          "expression": "MEASURE(`fraud_claims`.`confirmed_fraud_count`) * 100.0 / MEASURE(`transactions`.`count`)"
+        },
+        {
+          "name": "ach_total_fraud_loss",
+          "expression": "MEASURE(`fraud_claims`.`total_fraud_loss`)"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "250c95b9",
+      "displayName": "ACH Fraud Metrics",
+      "layout": [
+        {
+          "widget": {
+            "name": "ach_volume",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "sum(transactions__amount)",
+                      "expression": "SUM(`transactions`.`amount`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`transactions`.`product_type` IN ('ACH')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "ACH Transaction Volume"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(transactions__amount)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "ach_fraud_loss",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(fraud_claims__total_fraud_loss)",
+                      "expression": "MEASURE(`fraud_claims`.`total_fraud_loss`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`transactions`.`product_type` IN ('ACH')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Fraud Loss"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(fraud_claims__total_fraud_loss)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "ach_confirmed_fraud",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(fraud_claims__confirmed_fraud_count)",
+                      "expression": "MEASURE(`fraud_claims`.`confirmed_fraud_count`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`transactions`.`product_type` IN ('ACH')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Confirmed Fraud Cases"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(fraud_claims__confirmed_fraud_count)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "ach_fraud_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(ach_fraud_rate_pct)",
+                      "expression": "MEASURE(`ach_fraud_rate_pct`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`transactions`.`product_type` IN ('ACH')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "ACH Fraud Rate (%)"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(ach_fraud_rate_pct)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "ach_decision_mix",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "transactions__decision",
+                      "expression": "`transactions`.`decision`"
+                    },
+                    {
+                      "name": "measure(transactions__count)",
+                      "expression": "MEASURE(`transactions`.`count`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`transactions`.`product_type` IN ('ACH')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Transactions by Decision"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "transactions__decision",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(transactions__count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "ach_monthly_loss",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "monthly(transactions__transaction_date)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `transactions`.`transaction_date`)"
+                    },
+                    {
+                      "name": "measure(fraud_claims__total_fraud_loss)",
+                      "expression": "MEASURE(`fraud_claims`.`total_fraud_loss`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`transactions`.`product_type` IN ('ACH')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly Fraud Loss Trend"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(transactions__transaction_date)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(fraud_claims__total_fraud_loss)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 3,
+            "width": 8,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "ach_review_outcomes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(transaction_reviews__review_count)",
+                      "expression": "MEASURE(`transaction_reviews`.`review_count`)"
+                    },
+                    {
+                      "name": "transaction_reviews__final_outcome",
+                      "expression": "`transaction_reviews`.`final_outcome`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`transactions`.`product_type` IN ('ACH')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Review Outcomes"
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(transaction_reviews__review_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "transaction_reviews__final_outcome",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "ach_rule_loss",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "transactions__rule_id",
+                      "expression": "`transactions`.`rule_id`"
+                    },
+                    {
+                      "name": "measure(fraud_claims__total_fraud_loss)",
+                      "expression": "MEASURE(`fraud_claims`.`total_fraud_loss`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`transactions`.`product_type` IN ('ACH')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Fraud Loss by Rule"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "transactions__rule_id",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(fraud_claims__total_fraud_loss)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 7,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "ach_fraud_by_decision",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "transactions__decision",
+                      "expression": "`transactions`.`decision`"
+                    },
+                    {
+                      "name": "measure(fraud_claims__confirmed_fraud_count)",
+                      "expression": "MEASURE(`fraud_claims`.`confirmed_fraud_count`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`transactions`.`product_type` IN ('ACH')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Confirmed Fraud by Decision"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "transactions__decision",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(fraud_claims__confirmed_fraud_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 7,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "ach_rule_summary",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "transactions__rule_id",
+                      "expression": "`transactions`.`rule_id`"
+                    },
+                    {
+                      "name": "measure(transactions__count)",
+                      "expression": "MEASURE(`transactions`.`count`)"
+                    },
+                    {
+                      "name": "sum(transactions__amount)",
+                      "expression": "SUM(`transactions`.`amount`)"
+                    },
+                    {
+                      "name": "measure(fraud_claims__confirmed_fraud_count)",
+                      "expression": "MEASURE(`fraud_claims`.`confirmed_fraud_count`)"
+                    },
+                    {
+                      "name": "measure(fraud_claims__total_fraud_loss)",
+                      "expression": "MEASURE(`fraud_claims`.`total_fraud_loss`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`transactions`.`product_type` IN ('ACH')"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`fraud_claims`.`total_fraud_loss`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Rule-Level Fraud Summary"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "transactions__rule_id"
+                  },
+                  {
+                    "fieldName": "measure(transactions__count)"
+                  },
+                  {
+                    "fieldName": "sum(transactions__amount)"
+                  },
+                  {
+                    "fieldName": "measure(fraud_claims__confirmed_fraud_count)"
+                  },
+                  {
+                    "fieldName": "measure(fraud_claims__total_fraud_loss)"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column-reversed",
+                    "field": {
+                      "index": 4
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
