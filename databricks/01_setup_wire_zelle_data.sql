@@ -6,6 +6,7 @@
 -- 1. New rail-specific and reference tables
 -- ============================================================================
 
+
 CREATE OR REPLACE TABLE wire_details (
     transaction_id STRING,
     wire_direction STRING,
@@ -104,6 +105,7 @@ INSERT INTO customers (
 ('C022', 42, 'ESTABLISHED', 'ACTIVE', 'CONSUMER', '55-64', 1200.00),
 ('C023', 9, 'STANDARD', 'ACTIVE', 'CONSUMER', '18-34', 800.00),
 ('C024', 22, 'ESTABLISHED', 'ACTIVE', 'CONSUMER', '35-54', 1500.00);
+
 
 -- ============================================================================
 -- 5. Payee / Beneficiary registry (Wire accounts & Zelle tokens)
