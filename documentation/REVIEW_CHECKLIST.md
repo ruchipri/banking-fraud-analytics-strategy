@@ -8,7 +8,7 @@ All items verified against the live Databricks Serverless workspace (`workspace.
 - [x] Date boundaries are inclusive/exclusive and timezone assumptions are stated.
 - [x] Numerators and denominators are visible for all percentages.
 - [x] Nulls, missing dates, insufficient-history baselines, and delayed fraud labels are handled.
-- [x] SQL runs in Databricks SQL (primary, 14/14 files verified live) / Snowflake (reference DDL/SQL aligned).
+- [x] All SQL runs cleanly in Databricks SQL (14/14 query files verified live on Databricks SQL Serverless).
 - [x] Results are reproducible and clearly labeled synthetic.
 - [x] Prevented exposure, gross realized loss, recall recovery, and net realized loss are separated clearly.
 - [x] Findings are separated from assumptions and hypotheses.

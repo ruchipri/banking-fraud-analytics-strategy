@@ -4,51 +4,51 @@ This is a logical multi-rail schema (ACH, Wire, and Zelle) for educational fraud
 
 ---
 
-## Core Tables (`databricks/00_setup_synthetic_data.sql` & `sql/00_setup_synthetic_data.sql`)
+## Core Tables (`databricks/00_setup_synthetic_data.sql`)
 
 ### `transactions`
 
-| Column | Databricks / Snowflake type | Description |
+| Column | Type | Description |
 |---|---|---|
-| `transaction_id` | `STRING` / `VARCHAR` | Unique transaction identifier (`TX*` ACH, `TXW*` Wire, `TXZ*` Zelle) |
-| `customer_id` | `STRING` / `VARCHAR` | Synthetic customer identifier |
-| `amount` | `DECIMAL(18,2)` / `NUMBER(18,2)` | Transaction amount in currency units |
-| `product_type` | `STRING` / `VARCHAR` | Payment rail: `ACH`, `WIRE`, or `ZELLE` |
-| `decision` | `STRING` / `VARCHAR` | Control outcome: `APPROVED`, `DECLINED`, or `REVIEW` |
-| `rule_id` | `STRING` / `VARCHAR` | Primary evaluated rule identifier (`R*`, `W*`, `Z*`); may be NULL |
-| `transaction_date` | `TIMESTAMP` / `TIMESTAMP_NTZ` | Transaction event timestamp |
-| `ip_address` | `STRING` / `VARCHAR` | Synthetic IP address |
-| `destination` | `STRING` / `VARCHAR` | Synthetic destination label |
-| `destination_account` | `STRING` / `VARCHAR` | Beneficiary account or Zelle token (`payee_registry.recipient_id`) |
-| `device_fingerprint` | `STRING` / `VARCHAR` | Synthetic device token |
-| `sub_product` | `STRING` / `VARCHAR` | Rail subtype, e.g. `ACH_DEBIT`, `DOMESTIC_WIRE`, `INTL_WIRE`, `P2P_STANDARD` |
-| `channel` | `STRING` / `VARCHAR` | Origination channel: `ONLINE`, `MOBILE`, `WEB`, `BRANCH`, or `CALL_CENTER` |
-| `currency` | `STRING` / `VARCHAR` | ISO currency code (e.g., `USD`) |
+| `transaction_id` | `STRING` | Unique transaction identifier (`TX*` ACH, `TXW*` Wire, `TXZ*` Zelle) |
+| `customer_id` | `STRING` | Synthetic customer identifier |
+| `amount` | `DECIMAL(18,2)` | Transaction amount in currency units |
+| `product_type` | `STRING` | Payment rail: `ACH`, `WIRE`, or `ZELLE` |
+| `decision` | `STRING` | Control outcome: `APPROVED`, `DECLINED`, or `REVIEW` |
+| `rule_id` | `STRING` | Primary evaluated rule identifier (`R*`, `W*`, `Z*`); may be NULL |
+| `transaction_date` | `TIMESTAMP` | Transaction event timestamp |
+| `ip_address` | `STRING` | Synthetic IP address |
+| `destination` | `STRING` | Synthetic destination label |
+| `destination_account` | `STRING` | Beneficiary account or Zelle token (`payee_registry.recipient_id`) |
+| `device_fingerprint` | `STRING` | Synthetic device token |
+| `sub_product` | `STRING` | Rail subtype, e.g. `ACH_DEBIT`, `DOMESTIC_WIRE`, `INTL_WIRE`, `P2P_STANDARD` |
+| `channel` | `STRING` | Origination channel: `ONLINE`, `MOBILE`, `WEB`, `BRANCH`, or `CALL_CENTER` |
+| `currency` | `STRING` | ISO currency code (e.g., `USD`) |
 | `is_first_time_beneficiary` | `BOOLEAN` | `TRUE` if sending to a first-time recipient/beneficiary |
 
 ### `customers`
 
-| Column | Databricks / Snowflake type | Description |
+| Column | Type | Description |
 |---|---|---|
-| `customer_id` | `STRING` / `VARCHAR` | Synthetic customer identifier |
-| `tenure_months` | `INT` / `NUMBER` | Customer tenure in months |
-| `risk_segment` | `STRING` / `VARCHAR` | Tenure-aligned segment: `NEW` (<6m), `STANDARD` (6–17m), `ESTABLISHED` (18m+) |
-| `customer_status` | `STRING` / `VARCHAR` | Illustrative account status (`ACTIVE`) |
-| `customer_type` | `STRING` / `VARCHAR` | `CONSUMER`, `SMALL_BUSINESS`, or `COMMERCIAL` |
-| `age_band` | `STRING` / `VARCHAR` | `18-34`, `35-54`, `55-64`, `65+`, or `BUSINESS` |
-| `avg_monthly_outbound_amount` | `DECIMAL(18,2)` / `NUMBER(18,2)` | Synthetic baseline monthly outbound volume for velocity/amount-ratio checks |
+| `customer_id` | `STRING` | Synthetic customer identifier |
+| `tenure_months` | `INT` | Customer tenure in months |
+| `risk_segment` | `STRING` | Tenure-aligned segment: `NEW` (<6m), `STANDARD` (6–17m), `ESTABLISHED` (18m+) |
+| `customer_status` | `STRING` | Illustrative account status (`ACTIVE`) |
+| `customer_type` | `STRING` | `CONSUMER`, `SMALL_BUSINESS`, or `COMMERCIAL` |
+| `age_band` | `STRING` | `18-34`, `35-54`, `55-64`, `65+`, or `BUSINESS` |
+| `avg_monthly_outbound_amount` | `DECIMAL(18,2)` | Synthetic baseline monthly outbound volume for velocity/amount-ratio checks |
 
 ### `fraud_claims`
 
-| Column | Databricks / Snowflake type | Description |
+| Column | Type | Description |
 |---|---|---|
-| `transaction_id` | `STRING` / `VARCHAR` | Transaction associated with claim |
+| `transaction_id` | `STRING` | Transaction associated with claim |
 | `confirmed_fraud` | `BOOLEAN` | Confirmed fraud indicator |
-| `fraud_loss` | `DECIMAL(18,2)` / `NUMBER(18,2)` | Gross confirmed fraud exposure (includes prevented attempts when `liability_party = 'PREVENTED'`) |
-| `claim_type` | `STRING` / `VARCHAR` | `UNAUTHORIZED_ATO`, `AUTHORIZED_SCAM_BEC`, `AUTHORIZED_SCAM_ROMANCE`, `AUTHORIZED_SCAM_IMPERSONATION`, or `FIRST_PARTY_FRIENDLY` |
+| `fraud_loss` | `DECIMAL(18,2)` | Gross confirmed fraud exposure (includes prevented attempts when `liability_party = 'PREVENTED'`) |
+| `claim_type` | `STRING` | `UNAUTHORIZED_ATO`, `AUTHORIZED_SCAM_BEC`, `AUTHORIZED_SCAM_ROMANCE`, `AUTHORIZED_SCAM_IMPERSONATION`, or `FIRST_PARTY_FRIENDLY` |
 | `claim_date` | `DATE` | Date fraud claim was reported (used to compute reporting lag) |
-| `recovery_amount` | `DECIMAL(18,2)` / `NUMBER(18,2)` | Funds recovered via recall/interdiction |
-| `liability_party` | `STRING` / `VARCHAR` | `PREVENTED` (blocked/held before settlement), `BANK`, `CUSTOMER`, or `SHARED` |
+| `recovery_amount` | `DECIMAL(18,2)` | Funds recovered via recall/interdiction |
+| `liability_party` | `STRING` | `PREVENTED` (blocked/held before settlement), `BANK`, `CUSTOMER`, or `SHARED` |
 
 > **Grain warning:** A single transaction may have multiple claim rows (e.g., `TX003` in ACH and `TXW009` in Wire each have two rows). Always aggregate `fraud_claims` to one row per `transaction_id` before joining to `transactions`.
 >
@@ -56,30 +56,30 @@ This is a logical multi-rail schema (ACH, Wire, and Zelle) for educational fraud
 
 ### `transaction_reviews`
 
-| Column | Databricks / Snowflake type | Description |
+| Column | Type | Description |
 |---|---|---|
-| `transaction_id` | `STRING` / `VARCHAR` | Reviewed transaction |
-| `final_outcome` | `STRING` / `VARCHAR` | `FRAUD` or `LEGITIMATE` |
+| `transaction_id` | `STRING` | Reviewed transaction |
+| `final_outcome` | `STRING` | `FRAUD` or `LEGITIMATE` |
 
 ### `customer_events`
 
-| Column | Databricks / Snowflake type | Description |
+| Column | Type | Description |
 |---|---|---|
-| `customer_id` | `STRING` / `VARCHAR` | Synthetic customer identifier |
-| `event_type` | `STRING` / `VARCHAR` | `LOGIN`, `PASSWORD_RESET`, `ADD_PAYEE`, `PHONE_NUMBER_CHANGED`, `WIRE_LIMIT_INCREASE`, `ADD_WIRE_BENEFICIARY`, `MFA_METHOD_CHANGED` |
-| `event_timestamp` | `TIMESTAMP` / `TIMESTAMP_NTZ` | Event timestamp |
-| `ip_address` | `STRING` / `VARCHAR` | Synthetic IP address |
-| `device_fingerprint` | `STRING` / `VARCHAR` | Synthetic device token |
-| `event_channel` | `STRING` / `VARCHAR` | `WEB` or `MOBILE` |
-| `risk_flag` | `STRING` / `VARCHAR` | `NORMAL`, `NEW_DEVICE`, `HIGH_RISK_CHANGE`, or `NEW_BENEFICIARY` |
+| `customer_id` | `STRING` | Synthetic customer identifier |
+| `event_type` | `STRING` | `LOGIN`, `PASSWORD_RESET`, `ADD_PAYEE`, `PHONE_NUMBER_CHANGED`, `WIRE_LIMIT_INCREASE`, `ADD_WIRE_BENEFICIARY`, `MFA_METHOD_CHANGED` |
+| `event_timestamp` | `TIMESTAMP` | Event timestamp |
+| `ip_address` | `STRING` | Synthetic IP address |
+| `device_fingerprint` | `STRING` | Synthetic device token |
+| `event_channel` | `STRING` | `WEB` or `MOBILE` |
+| `risk_flag` | `STRING` | `NORMAL`, `NEW_DEVICE`, `HIGH_RISK_CHANGE`, or `NEW_BENEFICIARY` |
 
 ### `forecast_results`
 
-| Column | Databricks / Snowflake type | Description |
+| Column | Type | Description |
 |---|---|---|
 | `period_start` | `DATE` | Forecasted month or period start |
-| `actual_loss` | `DECIMAL(18,2)` / `NUMBER(18,2)` | Observed synthetic fraud loss |
-| `forecast_loss` | `DECIMAL(18,2)` / `NUMBER(18,2)` | Forecast value used for evaluation |
+| `actual_loss` | `DECIMAL(18,2)` | Observed synthetic fraud loss |
+| `forecast_loss` | `DECIMAL(18,2)` | Forecast value used for evaluation |
 
 ---
 

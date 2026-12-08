@@ -18,8 +18,6 @@ An end-to-end banking fraud analytics and strategy portfolio translating operati
 
 `00_setup_synthetic_data.sql` uses `CREATE OR REPLACE TABLE` (resetting the 6 core tables), and `01_setup_wire_zelle_data.sql` cleanly replaces the 4 extension tables and resets only Wire/Zelle rows. Use a sandbox schema only.
 
-A Snowflake reference version of the core ACH portfolio is retained in [sql/](sql/).
-
 ## Case studies
 
 | Area | Business question | Main analysis |
@@ -35,8 +33,7 @@ A Snowflake reference version of the core ACH portfolio is retained in [sql/](sq
 
 ## Tools and concepts
 
-- **Primary SQL dialect:** Databricks SQL / Spark SQL
-- **Reference dialect:** Snowflake SQL
+- **SQL dialect:** Databricks SQL / Spark SQL
 - **Core SQL:** joins, CTEs, `CASE`, `GROUP BY`, conditional aggregation, idempotent setup patterns
 - **Analytical SQL:** window functions, `LAG`, rolling averages, self-joins, `TIMESTAMPDIFF` / `DATEDIFF`
 - **Fraud measures:** fraud rate, fraud capture rate (count & dollar), approval rate, legitimate share of blocked/referred activity, conventional FPR, net recovery rate

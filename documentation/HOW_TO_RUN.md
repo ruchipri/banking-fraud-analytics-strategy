@@ -1,6 +1,6 @@
 # Run This Portfolio — Hiring Manager Quick Start
 
-## Primary option: Databricks Free Edition / Databricks SQL
+## Execution Environment: Databricks SQL (Free Edition / Serverless SQL Warehouse)
 
 1. Sign in to Databricks and open **SQL Editor** (or connect the repository via **Databricks Git folders**).
 2. Select a catalog and sandbox schema where you can create tables (e.g., `workspace.default` or a dedicated sandbox schema).
@@ -12,16 +12,9 @@
 
 `00_setup_synthetic_data.sql` uses `CREATE OR REPLACE TABLE` (resetting the 6 core tables), and `01_setup_wire_zelle_data.sql` is idempotent across the 4 extension tables and Wire/Zelle rows. Use a sandbox schema only.
 
-## Alternative: Snowflake (ACH Reference)
-
-A Snowflake reference version of the core ACH portfolio remains available:
-- Setup: [sql/00_setup_synthetic_data.sql](../sql/00_setup_synthetic_data.sql) (plus full multi-rail DDL in [sql/00_create_synthetic_schema.sql](../sql/00_create_synthetic_schema.sql))
-- Queries: the ACH case-study SQL files in folders `01_` through `05_` at the repository root.
-
 ## What a reviewer needs
 
-- For the primary path: a Databricks workspace with SQL Editor access and permission to create tables in a sandbox schema.
-- For the alternative path: a Snowflake account with worksheet permissions.
+- A Databricks workspace with SQL Editor access and permission to create tables in a sandbox schema.
 - No access to the author's personal workspace, private banking data, API keys, or employer systems is required.
 
 ## Validation status

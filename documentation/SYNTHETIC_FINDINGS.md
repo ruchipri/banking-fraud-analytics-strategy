@@ -1,6 +1,6 @@
 # Synthetic Dataset — Validated Expected Findings
 
-**Status:** All 10 tables (`databricks/00_setup_synthetic_data.sql` and `databricks/01_setup_wire_zelle_data.sql`) and **all 14 Databricks SQL case-study files (19 statements)** across **ACH**, **Wire**, and **Zelle** have been executed and verified live on a Databricks SQL Serverless warehouse (`workspace.default`). *(The Snowflake reference scripts in `sql/` and root folders `01_`–`05_` have been reviewed for dialect parity, not executed in a live Snowflake account.)*
+**Status:** All 10 tables (`databricks/00_setup_synthetic_data.sql` and `databricks/01_setup_wire_zelle_data.sql`) and **all 14 Databricks SQL case-study files (19 statements)** across **ACH**, **Wire**, and **Zelle** have been executed and verified live on a Databricks SQL Serverless warehouse (`workspace.default`).
 
 ---
 
